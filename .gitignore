@@ -1,18 +1,43 @@
-# Build and Release Folders
-bin-debug/
-bin-release/
-[Oo]bj/
-[Bb]in/
+# Ruby gem
+.bundle/
+pkg/
+*.gem
+.ruby-version
+.ruby-gemset
 
-# Other files and folders
-.settings/
+# Documentation
+/doc/
+/rdoc/
 
-# Executables
-*.swf
-*.air
-*.ipa
-*.apk
+# Environment
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+# Testing
+coverage/
+spec/reports/
+test/tmp/
+test/version_tmp/
+tmp/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Bundler
+Gemfile.lock
