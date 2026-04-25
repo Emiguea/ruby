@@ -12,10 +12,24 @@ module RubyCliDemo
       true
     end
 
+    def initialize(*args)
+      super
+      @ui = nil
+    end
+
+    no_commands do
+      def ui
+        @ui ||= UI.instance(enable_color: color_enabled?)
+      end
+
+      def color_enabled?
+        options.key?(:color) ? options[:color] : true
+      end
+    end
+
     desc "version", "Show version information"
     map ["-v", "--version"] => :version
     def version
-      ui = UI.new
       ui.say_success("Ruby CLI Demo v#{VERSION}")
     end
 
@@ -23,7 +37,6 @@ module RubyCliDemo
     option :color, type: :boolean, default: true, desc: "Enable colored output"
     option :loud, type: :boolean, default: false, desc: "Make the greeting loud (uppercase)"
     def greet(name = "World")
-      ui = UI.new(enable_color: options[:color])
       message = "Hello, #{name}!"
       message = message.upcase if options[:loud]
       ui.say_info(message)
@@ -32,7 +45,6 @@ module RubyCliDemo
     desc "list", "Display a table of sample data"
     option :format, type: :string, default: "ascii", desc: "Table format (ascii, unicode, markdown)"
     def list
-      ui = UI.new
       data = [
         ["ID", "Name", "Status", "Progress"],
         ["1", "Project Alpha", ui.pastel.green("Active"), "75%"],
@@ -40,14 +52,13 @@ module RubyCliDemo
         ["3", "Project Gamma", ui.pastel.red("Completed"), "100%"],
         ["4", "Project Delta", ui.pastel.green("Active"), "50%"]
       ]
-      ui.say_table(data, format: options[:format].to_sym)
+      ui.say_table(data, format: options[:format])
     end
 
     desc "progress", "Demonstrate the progress bar functionality"
     option :steps, type: :numeric, default: 100, desc: "Number of steps in progress bar"
     option :speed, type: :numeric, default: 0.05, desc: "Delay between steps in seconds"
     def progress
-      ui = UI.new
       ui.say_info("Starting progress demonstration...")
       ui.show_progress(title: "Processing", total: options[:steps]) do |bar|
         options[:steps].times do
@@ -60,7 +71,6 @@ module RubyCliDemo
 
     desc "prompt", "Demonstrate interactive prompts"
     def prompt
-      ui = UI.new
       ui.say_header("Interactive Prompt Demo")
       
       name = ui.ask("What's your name?", default: "Guest")
@@ -87,8 +97,6 @@ module RubyCliDemo
 
     desc "demo", "Run a full demonstration of all features"
     def demo
-      ui = UI.new
-      
       ui.say_header("Ruby CLI Demo - Full Feature Tour")
       ui.say_info("Welcome to the Ruby CLI Demo!")
       ui.say_info("This demonstrates Thor, TTY, Pastel, and YAML configuration.")
@@ -140,11 +148,24 @@ module RubyCliDemo
   end
 
   class ConfigCommands < Thor
+    def initialize(*args)
+      super
+      @ui = nil
+      @config = nil
+    end
+
+    no_commands do
+      def ui
+        @ui ||= UI.instance
+      end
+
+      def config
+        @config ||= Configuration.new
+      end
+    end
+
     desc "show", "Display current configuration"
     def show
-      config = Configuration.new
-      ui = UI.new
-      
       ui.say_header("Current Configuration")
       if config.exist?
         data = [["Key", "Value"]]
@@ -161,18 +182,12 @@ module RubyCliDemo
 
     desc "set KEY VALUE", "Set a configuration value"
     def set(key, value)
-      config = Configuration.new
-      ui = UI.new
-      
       config.set(key, value)
       ui.say_success("Set #{key} = #{value}")
     end
 
     desc "get KEY", "Get a configuration value"
     def get(key)
-      config = Configuration.new
-      ui = UI.new
-      
       value = config.get(key)
       if value
         ui.say_info("#{key} = #{value}")
@@ -183,9 +198,6 @@ module RubyCliDemo
 
     desc "delete KEY", "Delete a configuration key"
     def delete(key)
-      config = Configuration.new
-      ui = UI.new
-      
       if config.delete(key)
         ui.say_success("Deleted key: #{key}")
       else
@@ -195,9 +207,6 @@ module RubyCliDemo
 
     desc "reset", "Reset all configuration to defaults"
     def reset
-      config = Configuration.new
-      ui = UI.new
-      
       config.reset
       ui.say_success("Configuration reset to defaults.")
     end

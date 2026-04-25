@@ -9,6 +9,17 @@ module RubyCliDemo
   class UI
     attr_reader :pastel, :prompt
 
+    @@instances = {}
+
+    def self.instance(enable_color: true)
+      key = enable_color ? :color : :no_color
+      @@instances[key] ||= new(enable_color: enable_color)
+    end
+
+    def self.reset!
+      @@instances = {}
+    end
+
     def initialize(enable_color: true)
       @pastel = Pastel.new(enabled: enable_color)
       @prompt = TTY::Prompt.new
@@ -61,7 +72,15 @@ module RubyCliDemo
       end
     end
 
+    VALID_TABLE_FORMATS = [:ascii, :unicode, :markdown].freeze
+
     def say_table(rows, format: :ascii)
+      format = format.to_sym if format.is_a?(String)
+      
+      unless VALID_TABLE_FORMATS.include?(format)
+        format = :ascii
+      end
+      
       table = TTY::Table.new(rows: rows)
       
       border_style = case format
